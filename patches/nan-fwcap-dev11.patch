@@ -1,0 +1,73 @@
+diff --git a/wlan/bcm4398/Kbuild b/wlan/bcm4398/Kbuild
+--- a/wlan/bcm4398/Kbuild
++++ b/wlan/bcm4398/Kbuild
+@@ -1100,6 +1100,7 @@
+ obj-$(DRIVER_TYPE)   += bcmdhd$(BCM_WLAN_CHIP_SUFFIX).o
+ ccflags-y := $(KBUILD_CFLAGS)
+ ccflags-y += $(DHDCFLAGS)
++CFLAGS_dhd_msgbuf.o += -DNERON_NAN_FW_CAP_DIAG
+ 
+ # For in-tree model, define make rules here (KERNEL_SRC will be NULL)
+ ifeq ($(KERNEL_SRC),)
+diff --git a/wlan/bcm4398/dhd_msgbuf.c b/wlan/bcm4398/dhd_msgbuf.c
+--- a/wlan/bcm4398/dhd_msgbuf.c
++++ b/wlan/bcm4398/dhd_msgbuf.c
+@@ -34,6 +34,10 @@
+ #include <dngl_stats.h>
+ #include <dhd.h>
+ #include <dhd_proto.h>
++#if defined(WL_NAN) && defined(NERON_NAN_FW_CAP_DIAG)
++#include <bcmiov.h>
++#include <linux/printk.h>
++#endif
+ 
+ #include <dhd_bus.h>
+ 
+@@ -11792,6 +11796,37 @@
+ 	dhd_prot_debug_info_print(dhd);
+ }
+ 
++#if defined(WL_NAN) && defined(NERON_NAN_FW_CAP_DIAG)
++static void
++dhd_nan_fwcap_diag(const dhd_prot_t *prot, const uint8 *request, uint32 len)
++{
++	const uint8 *reply = prot->retbuf.va;
++	const uint16 size = prot->ioctl_resplen;
++
++	if (prot->curr_ioctl_cmd != WLC_GET_VAR || !request || len < 56 ||
++	    memcmp(request, "nan", sizeof("nan")) ||
++	    ltoh16_ua(request + 4) != BCM_IOV_BATCH_MASK ||
++	    request[6] != 1 || request[7] != 0 ||
++	    ltoh16_ua(request + 8) != WL_NAN_CMD_GEN_FW_CAP ||
++	    ltoh16_ua(request + 10) != 44)
++		return;
++
++	if (prot->ioctl_status != BCME_OK || !reply || size != 56 ||
++	    prot->retbuf.len < size || ltoh16_ua(reply) != BCM_IOV_BATCH_MASK ||
++	    reply[2] != 1 || ltoh16_ua(reply + 4) != WL_NAN_CMD_GEN_FW_CAP ||
++	    ltoh16_ua(reply + 6) != 48 || ltoh32_ua(reply + 8) != BCME_OK ||
++	    ltoh16_ua(reply + 12) != WL_NAN_XTLV_GEN_FW_CAP ||
++	    ltoh16_ua(reply + 14) != 40) {
++		pr_info_once("NeronDrop FW_CAP unknown len=%u\n", (unsigned int)size);
++		return;
++	}
++
++	pr_info_once("NeronDrop FW_CAP v1 pairing=%d mask0=0x%02x\n",
++		!!(ltoh32_ua(reply + 16) & WL_NAN_FW_CAP_FLAG1_PAIRING),
++		(unsigned int)reply[52]);
++}
++#endif
++
+ /**
+  * Waits for IOCTL completion message from the dongle, copies this into caller
+  * provided parameter 'buf'.
+@@ -11918,6 +11953,9 @@
+ 			__FUNCTION__, prot->ioctl_resplen));
+ 	}
+ 
++#if defined(WL_NAN) && defined(NERON_NAN_FW_CAP_DIAG)
++	dhd_nan_fwcap_diag(prot, buf, len);
++#endif
+ 	if (dhd->prot->ioctl_resplen > len)
+ 		dhd->prot->ioctl_resplen = (uint16)len;
+ 	if (buf)
