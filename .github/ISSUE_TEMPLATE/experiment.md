@@ -1,24 +1,24 @@
 ---
-name: Interoperability experiment / Проверка совместимости
+name: File transfer
 about: Report a success, partial result or failure on any pair of devices. English or Russian.
 title: "[Test] A ↔ B — sharing method"
 ---
 
-## Setup / Условия
+## Setup
 
 - Device A, OS, app and version:
 - Device B, OS, app and version:
 - Entry point (AirDrop, Quick Share and publisher, Nearby sharing, browser, other):
 - Network, internet availability, visibility and relevant settings:
 
-## Results / Результаты
+## Results
 
 | Direction | Last confirmed step | Failure or unknown | File integrity checked? |
 | --- | --- | --- | --- |
 | A → B | | | |
 | B → A | | | |
 
-## Reproduction / Как повторить
+## Reproduction
 
 Steps, repeatability and any public source references. Mark untested steps explicitly.
 

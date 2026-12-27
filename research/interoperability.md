@@ -1,6 +1,6 @@
-# Nearby sharing: what exactly worked?
+# Nearby file sharing: what exactly worked?
 
-[NeronDrop](../README.md) · [Report a result](https://github.com/skynes/NeronDrop/issues/new/choose)
+[NeronDrop](../README.md) · [Russian translation](interoperability.ru.md) · [Casting and device control](casting.md) · [Report a result](https://github.com/skynes/NeronDrop/issues/new/choose)
 
 “I shared a file with an iPhone” can describe a native AirDrop transfer, two companion apps talking over Wi-Fi or a web download after scanning a QR code. All three are useful. They answer different questions.
 
