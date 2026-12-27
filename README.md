@@ -45,3 +45,11 @@ Our design goal is to show only relevant actions for a selected device, explain 
 English and Russian are welcome. Use only devices you control or have permission to test. Share versions and minimal observations, not personal identifiers, raw logs, captures, credentials, firmware or binaries.
 
 NeronDrop is independent of Apple, Google, Samsung and Microsoft. Product names identify interoperability targets, not endorsements.
+
+## License
+
+NeronDrop's original documentation, research reports, translations and issue templates are licensed under [CC BY-SA 4.0](LICENSE). You may share and adapt them, including commercially. Credit the authors, link to the license, indicate changes and share adaptations under the same or a compatible license.
+
+Suggested credit: [NeronDrop by Skynes and contributors](https://github.com/skynes/NeronDrop) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The [BCM4398 driver patch](patches/README.md) is separate: our changes are licensed under [GPL-2.0-only](patches/LICENSE). Third-party material remains under its original terms.
